@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101b25">
+<title>BLOCKRUN 67</title>
+<style>
+:root{--lime:#c8ff68;--cream:#fff2cf;--dark:#14221d}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101b25;color:var(--cream);font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action: manipulation}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;z-index:0;touch-action:none}
+#ui{position:fixed;inset:0;z-index:5;pointer-events:none}
+.panel{pointer-events:auto;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,480px);max-height:88dvh;overflow:auto;padding:22px 18px 18px;text-align:center;border:2px solid #d5f59c;border-radius:22px;background:linear-gradient(155deg,#263f36f5,#111e20f7 70%);box-shadow:0 0 0 5px #14251dcc,0 18px 55px #000b}
+.panel:before{content:"";position:absolute;inset:7px;border:1px solid #ffffff20;border-radius:15px;pointer-events:none}
+h1{font-size:clamp(39px,11vw,62px);line-height:.87;letter-spacing:2px;margin:9px 0 12px;color:var(--lime);text-shadow:4px 4px 0 #537b36,7px 7px 0 #101b17}
+h1 span{display:block;color:#fff0b0;font-size:.42em;letter-spacing:7px;margin-top:12px;text-shadow:2px 2px #754b2d}
+h2{font-size:27px;margin:4px 0 10px;color:var(--lime)}
+p{line-height:1.45;color:#e3e9d8;margin:10px auto 16px;max-width:390px}
+button{position:relative;z-index:2;touch-action:manipulation;cursor:pointer;border:2px solid #f1ffd7;border-radius:13px;padding:13px 17px;margin:5px;font-weight:950;font-size:15px;color:#17221a;background:linear-gradient(#d9ff8a,#a6e34e);box-shadow:0 5px 0 #628d35; -webkit-tap-highlight-color:transparent}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #628d35}
+button.secondary{background:linear-gradient(#fff4d3,#dfc990);box-shadow:0 5px 0 #8e794c;border-color:#fff8df}
+.row{display:flex;justify-content:center;flex-wrap:wrap;gap:6px}
+.tiny{font-size:12px;color:#b9cbb5}
+.hidden{display:none!important}
+#hud{position:absolute;top:calc(env(safe-area-inset-top) + 8px);left:0;right:0;display:flex;justify-content:space-between;padding:10px 13px;font-weight:900;text-shadow:2px 2px #17251d;pointer-events:none}
+.pill{background:#14231de8;border:2px solid #b7dc83;border-radius:30px;padding:7px 12px}
+#progressWrap{position:absolute;top:59px;left:14px;right:14px;height:13px;border:2px solid #e7f7cb;border-radius:20px;background:#17251d;overflow:hidden}
+#progress{height:100%;width:0;background:linear-gradient(90deg,#8cdb52,#ffe36b)}
+#controls{position:absolute;bottom:calc(17px + env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:space-between;padding:0 18px;pointer-events:none}
+.ctrl{pointer-events:auto;width:72px;height:72px;border-radius:50%;font-size:25px;padding:0;background:#f4f3d9e8;border:3px solid white;box-shadow:0 5px 0 #71845c}
+#jump{width:88px;height:88px;background:#c8ff68ed}
+#toast{position:absolute;z-index:8;top:105px;left:50%;transform:translateX(-50%);background:#14231df5;padding:10px 15px;border:2px solid var(--lime);border-radius:12px;font-weight:850;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+.skin{display:inline-flex;flex-direction:column;align-items:center;width:30%;min-width:94px;margin:5px 1%;padding:8px 4px;background:#20372d;border:2px solid #698b56;border-radius:13px}
+.skin canvas{position:static;width:48px;height:58px;border-radius:0;border:0;box-shadow:none}
+.skin small{font-size:11px;margin:3px;color:#d7e5c9}
+.skin button{font-size:12px;padding:8px 9px;margin:5px 0 2px}
+#menu .badge{display:inline-block;padding:5px 11px;border-radius:30px;background:#ffffff16;border:1px solid #ffffff35;font-size:12px;font-weight:900;letter-spacing:2px;color:#e7f5d6}
+#menu .hero{margin:10px auto 15px;padding:11px;border-radius:15px;background:linear-gradient(90deg,#ffffff0c,#bfff601b,#ffffff0c)}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="ui">
+ <div id="hud" class="hidden"><span class="pill">🏁 <b id="meters">0</b> / 1000 m</span><span class="pill">🪙 <b id="coins">0</b></span></div>
+ <div id="progressWrap" class="hidden"><div id="progress"></div></div>
+ <div id="toast"></div>
+ <div id="controls" class="hidden"><button class="ctrl" id="left" aria-label="Links">◀</button><button class="ctrl" id="jump" aria-label="Springen">⬆</button><button class="ctrl" id="right" aria-label="Rechts">▶</button></div>
+ <section id="menu" class="panel">
+  <div class="badge">A BLOCKY RUNNER ADVENTURE</div>
+  <h1>BLOCKRUN<span>67</span></h1>
+  <div class="hero"><p><b>1000 Meter. Eine Legende. Ein sehr seltsamer Move.</b><br>Renne durch die Blockwelt, sammle Coins und überlebe die Gefahren!</p></div>
+  <div class="row"><button id="start">▶  SPIEL STARTEN</button><button class="secondary" id="openSkins">🎭  SKINS</button></div>
+  <p class="tiny">◀ ▶ Bewegen &nbsp; · &nbsp; ⬆ Springen<br>Coins und freigeschaltete Skins werden gespeichert.</p>
+  <div class="tiny">🏆 Bestleistung: <b id="bestMenu">0</b> m &nbsp; | &nbsp; 🪙 Coins: <b id="bankMenu">0</b></div>
+ </section>
+ <section id="skins" class="panel hidden">
+  <h2>🎭 Skin-Auswahl</h2><p>Dein Avatar. Dein Style. Wähle einen Skin oder schalte neue frei.</p>
+  <div id="skinGrid" class="row"></div><p id="skinInfo" class="tiny"></p>
+  <button class="secondary" id="backMenu">← ZURÜCK</button>
+ </section>
+ <section id="gameover" class="panel hidden">
+  <h2>💥 Autsch!</h2><p id="endText"></p><div class="row"><button id="retry">↻ NOCHMAL</button><button class="secondary" id="endMenu">MENÜ</button></div>
+ </section>
+ <section id="win" class="panel hidden">
+  <h1>67!!!</h1><h2>LEGENDÄR.</h2><p>1000 Meter geschafft! Dein Avatar macht den legendären 67-Move! 👐</p>
+  <div class="row"><button id="winAgain">NOCHMAL</button><button class="secondary" id="winMenu">MENÜ</button></div>
+ </section>
+</div>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const canvas=$('game'),ctx=canvas.getContext('2d');
+let W=innerWidth,H=innerHeight,dpr=1;
+function resize(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+let stored={};try{stored=JSON.parse(localStorage.getItem('blockrun67_v2')||localStorage.getItem('blockrun67')||'{}')||{}}catch(e){}
+let bank=Number(stored.coins)||0,owned=Array.isArray(stored.owned)?stored.owned:['Rookie'],selected=stored.selected||'Rookie',best=Number(stored.best)||0;
+const skins=[
+{name:'Rookie',cost:0,shirt:'#2f83d5',pants:'#263a70',head:'#e4b78d'},
+{name:'Ninja',cost:35,shirt:'#262a35',pants:'#171923',head:'#d8b18a'},
+{name:'Gold Bot',cost:75,shirt:'#e9b934',pants:'#9b6b18',head:'#f7d45b'},
+{name:'Frost',cost:110,shirt:'#80ddeb',pants:'#3b83ad',head:'#d5f4ed'},
+{name:'Lava King',cost:160,shirt:'#ed5a28',pants:'#7f241c',head:'#ffc078'},
+{name:'Alien',cost:220,shirt:'#69d34e',pants:'#317b3d',head:'#9df06f'}
+];
+if(!skins.some(s=>s.name===selected))selected='Rookie';
+if(!owned.includes('Rookie'))owned.unshift('Rookie');
+function save(){try{localStorage.setItem('blockrun67_v2',JSON.stringify({coins:bank,owned,selected,best}))}catch(e){}}
+let mode='menu',player=null,obstacles=[],pickups=[],distance=0,runCoins=0,speed=3.1,spawn=40,world=0,keys={left:false,right:false},toastTimer=0;
+const groundY=()=>H*.77;
+function show(id){['menu','skins','gameover','win'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
+function hud(on){$('hud').classList.toggle('hidden',!on);$('progressWrap').classList.toggle('hidden',!on);$('controls').classList.toggle('hidden',!on)}
+function updateHud(){$('meters').textContent=Math.floor(distance);$('coins').textContent=bank+runCoins;$('progress').style.width=Math.min(100,distance/10)+'%'}
+function updateMenuStats(){$('bestMenu').textContent=best;$('bankMenu').textContent=bank}
+function notify(t){$('toast').textContent=t;$('toast').style.opacity='1';toastTimer=130}
+function startGame(){mode='play';distance=0;runCoins=0;speed=3.1;spawn=40;world=0;obstacles=[];pickups=[];keys={left:false,right:false};player={x:Math.min(W*.22,W-50),y:groundY()-54,w:34,h:54,vy:0,onGround:true};show('');hud(true);updateHud()}
+function endGame(win){mode=win?'win':'over';best=Math.max(best,Math.floor(distance));bank+=runCoins;runCoins=0;save();hud(false);updateMenuStats();if(win)show('win');else{$('endText').textContent=`Du bist ${Math.floor(distance)} Meter weit gekommen. Sammle Coins, schalte Skins frei und versuch es nochmal! Bestleistung: ${best} m.`;show('gameover')}}
+function block(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h);ctx.fillStyle='#ffffff25';ctx.fillRect(x,y,w,Math.max(3,h*.12));ctx.fillStyle='#00000025';ctx.fillRect(x+w-4,y,4,h)}
+function avatar(x,y,celebrate){const s=skins.find(a=>a.name===selected)||skins[0],bob=celebrate?Math.sin(Date.now()/100)*4:0;block(x+7,y+bob,19,17,s.head);ctx.fillStyle='#33271e';ctx.fillRect(x+10,y+5+bob,3,3);ctx.fillRect(x+21,y+5+bob,3,3);block(x+5,y+18+bob,23,19,s.shirt);block(x+7,y+37+bob,8,17,s.pants);block(x+19,y+37+bob,8,17,s.pants);block(x,y+20+bob,6,18,s.head);block(x+28,y+20+bob,6,18,s.head);if(celebrate){ctx.strokeStyle=s.head;ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(x+2,y+22);ctx.lineTo(x-7,y+5);ctx.moveTo(x+31,y+22);ctx.lineTo(x+40,y+5);ctx.stroke()}}
+function background(){const gy=groundY(),sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#72bde1');sky.addColorStop(.7,'#d7e8ad');sky.addColorStop(1,'#93b86a');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);for(let i=0;i<5;i++){let x=((i*173-world*.18)%(W+180)+W+180)%(W+180)-70,y=H*.13+(i%3)*38;block(x,y,56,17,'#f7ffe8');block(x+13,y-12,27,15,'#f7ffe8')}ctx.fillStyle='#79aa68';for(let i=0;i<8;i++){let x=((i*125-world*.35)%(W+130)+W+130)%(W+130)-60;ctx.fillRect(x,gy-65-(i%3)*18,90,65+(i%3)*18)}ctx.fillStyle='#76543a';ctx.fillRect(0,gy,W,H-gy);ctx.fillStyle='#69a94e';ctx.fillRect(0,gy,W,15);for(let x=-((world*1.3)%42);x<W;x+=42){ctx.strokeStyle='#4b813d';ctx.lineWidth=2;ctx.strokeRect(x,gy+15,42,42)}}
+function drawHazard(o){let x=o.x,y=o.y;if(o.type==='fire'){block(x+4,y+12,30,15,'#61402c');ctx.fillStyle='#ff6b22';ctx.beginPath();ctx.moveTo(x+5,y+15);ctx.lineTo(x+10,y-8);ctx.lineTo(x+17,y+8);ctx.lineTo(x+25,y-14);ctx.lineTo(x+34,y+15);ctx.fill();ctx.fillStyle='#ffe66d';ctx.fillRect(x+13,y+8,8,9)}else if(o.type==='plant'){block(x+8,y+18,24,17,'#367b36');ctx.fillStyle='#3f9e48';ctx.fillRect(x+1,y+4,12,17);ctx.fillRect(x+27,y+2,13,19);ctx.fillStyle='#f4e6a1';ctx.fillRect(x+11,y+20,4,4);ctx.fillRect(x+25,y+20,4,4);ctx.fillStyle='#253d25';ctx.fillRect(x+16,y+25,9,3)}else if(o.type==='gap'){ctx.fillStyle='#1b2724';ctx.fillRect(x,y,o.w,H-groundY()+8);ctx.fillStyle='#cf593d';ctx.fillRect(x+5,groundY()+12,o.w-10,8)}else if(o.type==='spike'){ctx.fillStyle='#d5ded2';for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(x+i*13,y+25);ctx.lineTo(x+6+i*13,y-1);ctx.lineTo(x+13+i*13,y+25);ctx.fill()}}else{block(x,y+7,48,20,'#98623b');ctx.fillStyle='#c48b51';ctx.fillRect(x+5,y+11,8,10);ctx.fillRect(x+34,y+11,8,10)}}
+function spawnThing(){let r=Math.random(),type=r<.24?'fire':r<.48?'plant':r<.68?'spike':r<.84?'gap':'log',w=type==='gap'?62+Math.random()*25:type==='log'?48:38;obstacles.push({type,x:W+30,y:groundY()-(type==='gap'?0:type==='fire'?28:type==='plant'?37:25),w});if(Math.random()<.78)pickups.push({x:W+100+Math.random()*100,y:groundY()-75-Math.random()*70,taken:false})}
+function hit(a,b){if(b.type==='gap')return a.x+a.w-6>b.x+5&&a.x+6<b.x+b.w-5&&a.y+a.h>groundY()-4;return a.x+6<b.x+b.w-4&&a.x+a.w-5>b.x+4&&a.y+a.h-5>b.y+5&&a.y+5<b.y+30}
+function update(){if(mode!=='play')return;distance+=speed*.055;world+=speed;speed=3.1+Math.min(3.2,distance/260);let gy=groundY();player.x=Math.max(8,Math.min(W-45,player.x+(keys.right?4.1:0)-(keys.left?4.1:0)));player.vy+=.62;player.y+=player.vy;if(player.y+player.h>=gy){player.y=gy-player.h;player.vy=0;player.onGround=true}else player.onGround=false;spawn--;if(spawn<=0){spawnThing();spawn=72+Math.random()*42-speed*5}for(let o of obstacles)o.x-=speed;obstacles=obstacles.filter(o=>o.x+o.w>-20);for(let o of obstacles){if(hit(player,o)){endGame(false);return}}for(let c of pickups){c.x-=speed;if(!c.taken&&Math.hypot(player.x+16-c.x,player.y+22-c.y)<29){c.taken=true;runCoins++;updateHud()}}pickups=pickups.filter(c=>c.x>-20&&!c.taken);updateHud();if(distance>=1000)endGame(true)}
+function draw(){background();let gy=groundY();for(let c of pickups){ctx.fillStyle='#ffda47';ctx.beginPath();ctx.arc(c.x,c.y,9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff3a8';ctx.fillRect(c.x-2,c.y-6,4,12)}for(let o of obstacles)drawHazard(o);if(player)avatar(player.x,player.y,false);if(mode==='menu'||mode==='skins'){avatar(W/2-17,gy-54,false);ctx.fillStyle='#fff';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.fillText('DEIN ABENTEUER WARTET',W/2,gy+39)}if(mode==='win'){avatar(W/2-17,gy-54,true)}}
+function loop(){update();draw();if(toastTimer>0&&!--toastTimer)$('toast').style.opacity='0';requestAnimationFrame(loop)}loop();
+function bindHold(id,key){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true;try{el.setPointerCapture(e.pointerId)}catch(_){}});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,e=>{keys[key]=false}))}
+bindHold('left','left');bindHold('right','right');
+$('jump').addEventListener('pointerdown',e=>{e.preventDefault();if(mode==='play'&&player&&player.onGround){player.vy=-12.3;player.onGround=false}});
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true;if(e.key===' '||e.key==='ArrowUp'){e.preventDefault();if(mode==='play'&&player&&player.onGround){player.vy=-12.3;player.onGround=false}}});
+addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;if(e.key==='ArrowRight'||e.key==='d')keys.right=false});
+function goMenu(){mode='menu';player=null;keys={left:false,right:false};hud(false);show('menu');updateMenuStats()}
+function renderSkins(){const grid=$('skinGrid');grid.innerHTML='';for(const s of skins){const el=document.createElement('div');el.className='skin';const c=document.createElement('canvas');c.width=48;c.height=58;const g=c.getContext('2d');g.fillStyle=s.head;g.fillRect(15,2,18,16);g.fillStyle=s.shirt;g.fillRect(12,19,24,19);g.fillStyle=s.pants;g.fillRect(14,38,9,17);g.fillRect(26,38,9,17);const name=document.createElement('b');name.textContent=s.name;const small=document.createElement('small');small.textContent=owned.includes(s.name)?(selected===s.name?'AUSGEWÄHLT':'Freigeschaltet'):'🪙 '+s.cost;const btn=document.createElement('button');btn.textContent=owned.includes(s.name)?(selected===s.name?'Aktiv':'Wählen'):'Kaufen';btn.onclick=()=>{if(owned.includes(s.name)){selected=s.name;save();renderSkins()}else if(bank>=s.cost){bank-=s.cost;owned.push(s.name);selected=s.name;save();renderSkins();notify('Neuer Skin freigeschaltet!')}else{$('skinInfo').textContent='Dir fehlen noch '+(s.cost-bank)+' Coins.'}};el.append(c,name,small,btn);grid.append(el)}$('skinInfo').textContent=`Deine Coins: ${bank} · Bestleistung: ${best} m`}
+$('start').addEventListener('click',startGame);$('retry').addEventListener('click',startGame);$('winAgain').addEventListener('click',startGame);
+$('openSkins').addEventListener('click',()=>{mode='skins';renderSkins();show('skins')});
+$('backMenu').addEventListener('click',goMenu);$('endMenu').addEventListener('click',goMenu);$('winMenu').addEventListener('click',goMenu);
+$('menu').querySelector('h1').addEventListener('pointerdown',()=>{window.secretTimer=setTimeout(()=>{bank+=10;save();updateMenuStats();notify('🐸 GEHEIMMODUS! +10 Coins')},900)});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>$('menu').querySelector('h1').addEventListener(ev,()=>clearTimeout(window.secretTimer)));
+updateMenuStats();show('menu');hud(false);
+})();
+</script>
+</body></html>
